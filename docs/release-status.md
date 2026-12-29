@@ -1,3 +1,13 @@
+# 0.1.1 重新投稿回执
+
+旧稿0.1.0已读回rejected；按用户授权，原投稿账号提交0.1.1，正式站已读回pending。新回执ID `2effa656-38d8-4a2a-a907-7be4036f77fb`，device，amd64/arm64，镜像摘要94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb。未自行审批、未覆盖旧制品。
+
+公开资料使用 https://r.thingspanel.cn/guides/onvif-0.1.1.html ，HTTP200，介绍/更新说明/FAQ仅保留功能及实际使用条件。镜像匿名哈希/源码/架构/空Config.Labels、许可证原文和官方输入Schema均已重新核对。详见publication/0.1.1的plugin.json、receipt.json、prior-rejection.json及resubmission-preflight.json。
+
+以下为历史发布和验收记录，旧状态以本节最新回执为准。
+
+---
+
 # 0.1.1 修复版补充
 
 0.1.1 已发布镜像，源码 `17247c40320b77324d0e0e96fa1b9ce03e4904e9`，固定摘要 `sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb`。双架构与匿名摘要/OCI索引注解已验证，Config.Labels为空；CI52419673964全绿。修复订阅引用参数命名空间和恢复时错误标志。

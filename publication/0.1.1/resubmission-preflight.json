@@ -1,0 +1,30 @@
+{
+  "checked_at": "2026-12-29T01:16:00.633964+00:00",
+  "old_version_status": "rejected",
+  "old_receipt_id": "3bd0908a-5688-437d-b57f-1c5e2bd29068",
+  "same_version_before_submit": "not_found",
+  "contributor_account": "same secure account as old receipt",
+  "manifest_sha256": "ce9fb16266ab35d15b9843d6bde21fbce1354e7e16886d7c2698daf7be061b5c",
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb",
+  "source_revision": "17247c40320b77324d0e0e96fa1b9ce03e4904e9",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "anonymous_image_verified": true,
+  "image_config_labels_empty": true,
+  "license": "MIT; bundled third-party notices preserved",
+  "sdk_license_scope_blobs": [
+    "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "664023d33df25613b361005ad1048ad1e29c7a17"
+  ],
+  "public_guide_url": "https://r.thingspanel.cn/guides/onvif-0.1.1.html",
+  "public_guide_http": 200,
+  "public_text_has_internal_process_terms": false,
+  "official_mcp_input_schema": "PASS",
+  "previous_local_test_signature_lifecycle": "PASS; not official catalog distribution",
+  "ci": "https://github.com/ThingsPanel/thingspanel-device-connector-onvif/actions/runs/52419673964",
+  "receipt_id": "2effa656-38d8-4a2a-a907-7be4036f77fb",
+  "readback_status": "pending",
+  "readback_verified_at": "2026-12-29T01:16:48.923803+00:00"
+}

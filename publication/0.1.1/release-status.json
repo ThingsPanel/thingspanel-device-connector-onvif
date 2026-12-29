@@ -6,10 +6,13 @@
   "ci_status": "success",
   "anonymous_pull_verified": true,
   "agent_config_labels_empty": true,
-  "marketplace_submission": "not submitted in this followup; original 0.1.0 receipt only queried",
+  "marketplace_submission": "pending",
   "old_receipt_id": "3bd0908a-5688-437d-b57f-1c5e2bd29068",
-  "old_receipt_status": "pending",
+  "old_receipt_status": "rejected",
   "schema_preflight": true,
   "local_test_signature_lifecycle": "passed; initial activate timeout resolved by one documented idempotent retry after agent restart",
-  "official_catalog_distribution": "not modified or published"
+  "official_catalog_distribution": "not modified or published",
+  "receipt_id": "2effa656-38d8-4a2a-a907-7be4036f77fb",
+  "documentation_url": "https://r.thingspanel.cn/guides/onvif-0.1.1.html",
+  "resubmission_readback_verified": true
 }
