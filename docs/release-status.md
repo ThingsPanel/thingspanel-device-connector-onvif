@@ -8,7 +8,7 @@
 - Go race/vet、三种模拟品牌风格、回环UDP发现、ONVIF订阅生命周期及RTSP鉴权/断线恢复通过；模拟平台+实际插件+独立原生MQTT读回通过。
 - go2rtc 真实媒体输出前后各35帧、各成功解码10帧；鉴权拒绝、断流及恢复通过；插件对该真实路由的未缓存 DESCRIBE/映射测试通过。
 - Linux amd64 runner 上的实际镜像已通过非root、只读根、cap-drop ALL、健康/表单/重启检查。arm64已构建，未单独运行验收。
-- 发布字段已用正式 Publisher MCP 1.5.0 的实际输入 Schema 预检，镜像与提交清单摘要固定。资源中心回执待提交后补充，不自审。
+- 发布字段已用正式 Publisher MCP 1.5.0 的实际输入 Schema 预检，镜像与提交清单摘要固定。资源中心投稿已接受且官方MCP读回一致：ID `3bd0908a-5688-437d-b57f-1c5e2bd29068`，`onvif@0.1.0`，`device`，状态 `pending`。仅待审核，未自审、未声称上架；[回执](../publication/receipt.json)。
 
 ## 验收边界与后续
 

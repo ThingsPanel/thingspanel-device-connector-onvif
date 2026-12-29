@@ -1,0 +1,13 @@
+{
+  "id": "3bd0908a-5688-437d-b57f-1c5e2bd29068",
+  "plugin_id": "onvif",
+  "version": "0.1.0",
+  "status": "pending",
+  "category": "device",
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:1fa7b664c499c7eb1f05fd2dfd31250409697b3fb60a902201b4ec55227a6bcd",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "submitted_at": "2026-12-29T00:14:39.466005Z"
+}
