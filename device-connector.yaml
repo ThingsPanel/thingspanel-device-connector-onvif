@@ -4,9 +4,9 @@ metadata:
   name: onvif
   displayName: "ONVIF + RTSP 边缘接入"
   connectorKey: onvif
-  version: "0.1.0"
+  version: "0.1.1"
 spec:
-  image: ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:1fa7b664c499c7eb1f05fd2dfd31250409697b3fb60a902201b4ec55227a6bcd
+  image: ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb
   httpPort: 9001
   healthCheckPath: /health
   mqttTopicPrefix: "plugin/onvif/"

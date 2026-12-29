@@ -1,0 +1,30 @@
+{
+  "result": "PASS: independent localtest signed Agent container lifecycle; real platform integration excluded",
+  "official_index_digest": "sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb",
+  "arm64_config_id": "sha256:3a88647de20a6786b28e8f0a1165531a88046fa5ace071e22703e5479b6fafe0",
+  "source_revision": "17247c40320b77324d0e0e96fa1b9ce03e4904e9",
+  "signing_scope": "localtestkey, not official signing",
+  "network": "tp-onvif-signed-v011 only; no lab network",
+  "memory_bytes_per_plugin": 67108864,
+  "agent_restart_preserved_record": true,
+  "catalog_verified": true,
+  "prepare_ok": true,
+  "initial_activate_ok": false,
+  "final_activate_ok": true,
+  "health_exit": 0,
+  "revoke_ok": true,
+  "retire_initial_protection_ok": true,
+  "accept_cleanup_generation_ok": true,
+  "retire_ok": true,
+  "container_removed": true,
+  "agent_cleanup_exit": 0,
+  "image_config": {
+    "image_id": "sha256:3a88647de20a6786b28e8f0a1165531a88046fa5ace071e22703e5479b6fafe0",
+    "labels": {},
+    "architecture": "arm64",
+    "entrypoint": [
+      "/app"
+    ]
+  },
+  "scope": "local test trust root and independent network only; not official catalog distribution"
+}

@@ -1,0 +1,15 @@
+{
+  "version": "0.1.1",
+  "source_revision": "17247c40320b77324d0e0e96fa1b9ce03e4904e9",
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb",
+  "ci": "https://github.com/ThingsPanel/thingspanel-device-connector-onvif/actions/runs/52419673964",
+  "ci_status": "success",
+  "anonymous_pull_verified": true,
+  "agent_config_labels_empty": true,
+  "marketplace_submission": "not submitted in this followup; original 0.1.0 receipt only queried",
+  "old_receipt_id": "3bd0908a-5688-437d-b57f-1c5e2bd29068",
+  "old_receipt_status": "pending",
+  "schema_preflight": true,
+  "local_test_signature_lifecycle": "passed; initial activate timeout resolved by one documented idempotent retry after agent restart",
+  "official_catalog_distribution": "not modified or published"
+}

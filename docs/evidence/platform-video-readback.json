@@ -1,0 +1,20 @@
+{
+  "fixture": "silent ffmpeg testsrc2; main/sub are two logical aliases of the same synthetic H.264 source",
+  "reported_main_uri": "rtsp://host.docker.internal:59485/testcam",
+  "reported_sub_uri": "rtsp://host.docker.internal:59485/testcam-sub",
+  "browser_http_outlet": "http://127.0.0.1:59554/api/stream.mp4?src=testcam",
+  "http_video_frames": 31,
+  "streams": [
+    {
+      "codec_name": "h264",
+      "codec_type": "video",
+      "width": 640,
+      "height": 360
+    }
+  ],
+  "ffmpeg_decoded_frames": 10,
+  "decode_exit": 0,
+  "native_direct_reported_rtsp_uri_probe": "failed: Docker host alias is not a native-client playback endpoint; use actual go2rtc outlet",
+  "no_audio": true,
+  "no_hardware_compatibility_claim": true
+}

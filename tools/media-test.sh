@@ -6,7 +6,7 @@ mkdir -p "$WORK"
 cat >"$WORK/mediamtx.yml" <<'CONFIG'
 logLevel: info
 rtsp: true
-rtspAddress: :59484
+rtspAddress: 127.0.0.1:59484
 authMethod: internal
 authInternalUsers:
   - user: publisher
@@ -30,6 +30,7 @@ webrtc:
   listen: 127.0.0.1:59555
 streams:
   testcam: rtsp://publisher:qa-publish-pass@127.0.0.1:59484/testcam
+  testcam-sub: rtsp://publisher:qa-publish-pass@127.0.0.1:59484/testcam
 CONFIG
 cleanup() {
   if [[ "${KEEP_MEDIA_TEST_SERVERS:-0}" == "1" && "${1:-}" != "force" ]]; then

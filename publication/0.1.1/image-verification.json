@@ -1,0 +1,34 @@
+{
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb",
+  "digest": "sha256:94c0116f7d26e5cac76029087586f3c077cb78b9865b3970e602b79c4f33fbdb",
+  "revision": "17247c40320b77324d0e0e96fa1b9ce03e4904e9",
+  "anonymous_pull": true,
+  "platforms": [
+    {
+      "os": "linux",
+      "architecture": "amd64",
+      "manifest_digest": "sha256:8c8ee45df46a136ef6ffd9f9f0bf6ec11c0d9d93f4e13ec226317d6c9df1284d",
+      "image_id": "sha256:de5ae8c06975247a77148977efd0bc4f928403b715d60e8afa4678bbf0bf9d90",
+      "user": "10001:10001",
+      "entrypoint": [
+        "/app"
+      ],
+      "license": "MIT",
+      "metadata_location": "oci-index-annotations",
+      "config_labels": {}
+    },
+    {
+      "os": "linux",
+      "architecture": "arm64",
+      "manifest_digest": "sha256:bf2c2b6017ec7c3ccb26b145815e3a844d1314e5a7f4ed458a5d4c87c1372b6a",
+      "image_id": "sha256:3a88647de20a6786b28e8f0a1165531a88046fa5ace071e22703e5479b6fafe0",
+      "user": "10001:10001",
+      "entrypoint": [
+        "/app"
+      ],
+      "license": "MIT",
+      "metadata_location": "oci-index-annotations",
+      "config_labels": {}
+    }
+  ]
+}

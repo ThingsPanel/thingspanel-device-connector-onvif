@@ -1,0 +1,150 @@
+{
+  "version": "0.1.0",
+  "container": {
+    "image_id": "sha256:a77ebb89c0f4b54cf0159cfb18e7970a8df8bda07b660a77851015859895da4e",
+    "container_id": "a5c332c0540a1fb194502a51333e7103eef5999dfa61a6089a3bf073cf7ceea4",
+    "user": "10001:10001",
+    "readonly": true,
+    "memory": 134217728,
+    "nano_cpus": 500000000,
+    "labels": {
+      "org.opencontainers.image.licenses": "MIT",
+      "org.opencontainers.image.revision": "3d78ccc5622b0435e94c9b13f53287081a78063c",
+      "org.opencontainers.image.source": "https://github.com/ThingsPanel/thingspanel-device-connector-onvif"
+    }
+  },
+  "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+  "fixture": "synthetic ONVIF camera, not hardware",
+  "source": "real ThingsPanel GET telemetry/datas/current",
+  "telemetry": [
+    {
+      "data_type": "Boolean",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "event_error",
+      "label": "event_error",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": true
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "firmware",
+      "label": "firmware",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "fixture-1"
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "main_stream_uri",
+      "label": "main_stream_uri",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "rtsp://host.docker.internal:59485/testcam"
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "manufacturer",
+      "label": "manufacturer",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "ThingsPanel Synthetic"
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "mode",
+      "label": "mode",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "onvif"
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "model",
+      "label": "model",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "ONVIF-SIMULATOR-NOT-HARDWARE"
+    },
+    {
+      "data_type": "Boolean",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "motion_supported",
+      "label": "motion_supported",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": false
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "observed_at",
+      "label": "observed_at",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "2026-12-29T00:33:54.900227671Z"
+    },
+    {
+      "data_type": "Boolean",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "online",
+      "label": "online",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": true
+    },
+    {
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "profiles",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "value": "[\"main\",\"sub\"]"
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "serial_number",
+      "label": "serial_number",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "ONVIF-ACCEPTANCE-20261229"
+    },
+    {
+      "data_type": "String",
+      "device_id": "1593ef89-1c3f-d184-ccab-1d6bc4627dfc",
+      "key": "sub_stream_uri",
+      "label": "sub_stream_uri",
+      "read_write_flag": "R",
+      "tenant_id": "5219a060",
+      "ts": "2026-12-29T08:33:55.662+08:00",
+      "unit": null,
+      "value": "rtsp://host.docker.internal:59485/testcam-sub"
+    }
+  ],
+  "alert_result": "event_error=true: duplicate xmlns in ReferenceParameters; corrected in 0.1.1 source"
+}

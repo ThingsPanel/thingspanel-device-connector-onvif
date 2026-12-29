@@ -1,0 +1,7 @@
+Observed from actual local backend log (sanitized stack excerpt):
+panic: runtime error: invalid memory address or nil pointer dereference
+github.com/yuin/gopher-lua@v1.1.1/state.go:1448
+project/internal/processor.(*LuaExecutor).ExecuteDecode
+internal/processor/executor.go:51
+project/internal/processor.(*ScriptProcessor).Decode
+project/internal/uplink.decodeTelemetryPayload

@@ -8,3 +8,7 @@
 - `catalog-entry-linux-*.json`：与真实 image ID 对齐的安装目录候选；不是正式签名目录，不应绕过 Agent 的可信分发。
 
 插件工具没有独立的服务端 dry-run 接口。预检使用本机 ThingsPanel Publisher MCP 1.5.0 实际导出的 `submit_plugin` 输入 Schema，随后核对公开目录、本人版本回执及正式投稿返回。没有自审。
+
+## 0.1.1 修复版
+
+`0.1.1/` 保存新的镜像核验、安装目录候选与 `plugin-draft-not-submitted.json`。0.1.0 原始投稿清单/回执保持原样；本轮只查回执，未重复投稿、未审批。OCI来源/许可/提交信息由索引注解和构建证明保留，不放在镜像Config.Labels中。
