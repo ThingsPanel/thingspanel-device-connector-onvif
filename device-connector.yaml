@@ -6,7 +6,7 @@ metadata:
   connectorKey: onvif
   version: "0.1.0"
 spec:
-  image: ghcr.io/thingspanel/thingspanel-device-connector-onvif:0.1.0
+  image: ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:1fa7b664c499c7eb1f05fd2dfd31250409697b3fb60a902201b4ec55227a6bcd
   httpPort: 9001
   healthCheckPath: /health
   mqttTopicPrefix: "plugin/onvif/"

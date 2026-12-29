@@ -21,3 +21,5 @@
 使用实际新编译的插件进程、独立原生 Mosquitto（127.0.0.1:59491）、HTTP 模拟平台（59492）、插件 HTTP（59493）、RTSP TCP 模拟器（59494）。已接收并解析 2 条实际 MQTT telemetry，online=true、mode=rtsp、motion_supported=false；HTTP 通知响应200并触发平台绑定重新读回（共4次读取、1次心跳）。脚本结束已关闭其自行创建的原生进程。结果保存在 `.work-platform/native-result.json`。这证明实际插件→真实独立MQTT broker→订阅读取链路，但平台与摄像头仍为模拟，不能称真实 ThingsPanel 遥测入库。
 
 真实平台重试仍被Docker启动延迟阻塞，独立容器检查结果：backend `7d93a98c831f`、redis `50a50a8f635e`、postgres `c44b7133c0e7` 均 Created；59490 health 连接失败。专属启动调用45秒超时，未改动共享服务。保留这些独立未运行资源与复现配置，不在本轮反复启动。
+
+补充：GitHub Actions 的隔离 Linux amd64 runner 已通过实际插件容器 smoke：UID/GID 10001、只读根、cap-drop ALL、no-new-privileges，健康/表单读回及重启成功。该验证不连接真实ThingsPanel后端；arm64镜像的运行时未单独验收。最终构建链接见发布状态。

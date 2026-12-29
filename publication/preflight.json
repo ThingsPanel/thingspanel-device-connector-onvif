@@ -1,0 +1,21 @@
+{
+  "publisher_mcp": "1.5.0",
+  "input_schema": "actual submit_plugin inputSchema from contributor MCP",
+  "schema_sha256": "ab71cf0445800688d177da008895c78b4e75ea860b68f7a7e8760d1a0a772371",
+  "manifest_sha256": "a5ca5c95e0487520c54e9cf99d780ef3d50dce686d561ed437b0a6498e2146bf",
+  "validated_at": "2026-12-29T00:14:25.968401+00:00",
+  "schema_valid": true,
+  "image_digest_verified": true,
+  "anonymous_pull": true,
+  "source_revision": "3d78ccc5622b0435e94c9b13f53287081a78063c",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "same_owner_existing_receipt_before_submission": "HTTP 404",
+  "public_catalog_check": {
+    "code": 0,
+    "count": 66,
+    "matches": []
+  }
+}

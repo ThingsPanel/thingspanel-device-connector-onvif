@@ -1,20 +1,20 @@
-# 发布状态与验收边界
+# ONVIF 0.1.0 发布状态
 
-## 0.1.0
+- 插件 ID：`onvif`，分类：`device`（安防消防领域的视频安防接入）。
+- 仓库：https://github.com/ThingsPanel/thingspanel-device-connector-onvif ，独立源码 MIT；第三方许可及 SDK 官方回溯授权声明随附。
+- 镜像源码：`3d78ccc5622b0435e94c9b13f53287081a78063c`。
+- 固定镜像：`ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:1fa7b664c499c7eb1f05fd2dfd31250409697b3fb60a902201b4ec55227a6bcd`。
+- [最终构建 52414603865](https://github.com/ThingsPanel/thingspanel-device-connector-onvif/actions/runs/52414603865) 成功，amd64/arm64 双架构 OCI 索引、平台 manifest/config 摘要及源码 revision 已匿名读取核对；具体记录见 [image-verification.json](../publication/image-verification.json)。
+- Go race/vet、三种模拟品牌风格、回环UDP发现、ONVIF订阅生命周期及RTSP鉴权/断线恢复通过；模拟平台+实际插件+独立原生MQTT读回通过。
+- go2rtc 真实媒体输出前后各35帧、各成功解码10帧；鉴权拒绝、断流及恢复通过；插件对该真实路由的未缓存 DESCRIBE/映射测试通过。
+- Linux amd64 runner 上的实际镜像已通过非root、只读根、cap-drop ALL、健康/表单/重启检查。arm64已构建，未单独运行验收。
+- 发布字段已用正式 Publisher MCP 1.5.0 的实际输入 Schema 预检，镜像与提交清单摘要固定。资源中心回执待提交后补充，不自审。
 
-- 插件 ID：`onvif`，分类：`device`（安防消防场景）。
-- 仓库：https://github.com/ThingsPanel/thingspanel-device-connector-onvif
-- 仓库按MIT公开；SDK官方固定提交01080bb明确回溯授权v1.1.0，原许可与范围声明已随附。独立源码MIT，各第三方依赖保留原许可。
-- Go SDK固定v1.1.0，按Kit托管运行身份和设备MQTT凭据分离。
-- 已通过Go race、vet、Linux amd64/arm64编译和本地HTTP健康/表单读回。
-- 模拟及真实验收分别见[协议](protocol-acceptance.md)、[媒体](media-acceptance.md)、[平台](platform-acceptance.md)。
-- 不修改共享签名目录；catalog example只有本地候选，不能称正式安装目录。
-- 尚无正式资源中心投稿回执，未执行审批。镜像摘要以最终实际构建/推送读回为准。
+## 验收边界与后续
 
-## 需补齐
+1. **真实 ThingsPanel 平台绑定和遥测入库未完成**：本机独立平台容器创建后未启动成功，随后 Docker daemon 无法连接。没有重启或修改共享服务。实际MQTT读回的上游为HTTP模拟平台，不能替代真实平台验收。
+2. **真实摄像头、物理移动告警和物理局域网发现未实测**，模拟结果不代表品牌型号兼容性认证。
+3. Media2、IPv6发现、跨主机服务地址及厂商私有告警不在本版能力内；纯RTSP不提供移动告警。
+4. `publication/catalog-entry-linux-*.json` 与真实image ID对齐，但仅为安装目录候选。未修改/签发共享正式安装目录，正式可信分发需维护方处理。
 
-1. SDK v1.1.0许可依据已补齐，镜像必须包含licenses目录。
-2. 真实go2rtc解码与容器健康。
-3. 独立真实ThingsPanel平台绑定和遥测读回。
-4. 物理摄像头及授权现场WS-Discovery实测。
-5. 正式镜像/投稿；签名目录由安装链路维护方处理。
+原始模拟/媒体测试数据保留在Git忽略目录，公开记录与制品不含真实设备凭据。详细证据见[协议](protocol-acceptance.md)、[媒体](media-acceptance.md)、[平台](platform-acceptance.md)和[许可](license-evidence.md)。

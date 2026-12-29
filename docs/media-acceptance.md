@@ -17,14 +17,15 @@
 
 - 宿主机工具：Docker 29.8.2，ffmpeg / ffprobe 8.0.1，macOS arm64。
 - Docker Hub 拉取直连遇到 registry EOF，Docker 对运行容器的变更调用在本机阻塞。改用官方 release 的 macOS arm64 二进制，避免启动或重启任何现有容器。
-- 独立本机端口：MediaMTX RTSP `127.0.0.1:59484`，go2rtc RTSP `127.0.0.1:59485`，go2rtc API `127.0.0.1:59554`。
-- 运行配置、二进制、临时日志和 ffprobe JSON 放在忽略目录 `.work-media/`。脚本 `tools/media-test.sh` 会重建两份本地配置并生成合成媒体。此目录不应提交。
+- 独立本机端口：MediaMTX RTSP `127.0.0.1:59484`，go2rtc RTSP `127.0.0.1:59485`，go2rtc API `127.0.0.1:59554`，go2rtc WebRTC `127.0.0.1:59555`。
+- 运行配置、二进制、临时日志和 ffprobe JSON 放在本地 Git exclude 忽略的 `.work-media/`。脚本 `tools/media-test.sh` 会重建两份配置并生成合成媒体。此目录不应提交。
+- 实际下载包 SHA-256：go2rtc zip `6795cb8d1fe05d17fddcbfefcf9f8960187c39f9eb59c0bc5e5dd0b98e51a7c0`，MediaMTX tar.gz `116150e6900ed2ae845cf5113fab8007ad639a36d80c1a09c56e091ddcc5b907`。二进制版本为 go2rtc `1.9.8 (199fdd6)` darwin/arm64 和 MediaMTX `1.15.5`。
 - 测试账号是临时合成值，只用于回环地址。对外记录不得包含原始 URI 或密码。
 
 ## 可复现步骤
 
 1. 在 macOS arm64 下载并解压 go2rtc v1.9.8 `go2rtc_mac_arm64.zip` 和 MediaMTX v1.15.5 `mediamtx_v1.15.5_darwin_arm64.tar.gz` 到 `.work-media/`，添加执行权限。
-2. 确认 ffmpeg、ffprobe、curl 可用且端口 59484、59485、59554 空闲。
+2. 确认 ffmpeg、ffprobe、curl 可用且端口 59484、59485、59554、59555 空闲。
 3. 执行 `tools/media-test.sh`。
 4. 检查 `.work-media/frames-before.json` 和 `frames-after.json` 中是否有 `codec_type=video`、宽高与视频帧记录。解码命令的输出状态须为成功。
 5. 检查 `.work-media/wrong-publish.log` 中是否因鉴权失败而拒绝错误密码。`decode-outage.log` 应在源断开时无帧/失败，恢复发布后应重新解出帧。
@@ -32,7 +33,15 @@
 
 ## 实际运行结果
 
-待本次隔离运行完成后填写。不能把脚本预期当成通过证据。
+2026-12-29 在 macOS arm64 实际运行 `KEEP_MEDIA_TEST_SERVERS=1 tools/media-test.sh`，完成后短时保留隔离进程供插件层检查。
+
+- 合成无音频图像源以 H.264 640×360、15 fps 发布到需要鉴权的 MediaMTX RTSP 服务。go2rtc 拉取该源并在 `rtsp://127.0.0.1:59485/testcam` 输出。
+- ffprobe 输出 `codec_name=h264`、`codec_type=video`、`width=640`、`height=360`，每次读取均有 35 个视频帧对象（含关键帧）。ffmpeg 从 go2rtc 输出分别成功解出 10 帧，decode 日志无报错。
+- 错误发布密码被 MediaMTX 拒绝，响应 `401 Unauthorized`，脚本记录退出码 8。
+- 终止唯一 ffmpeg 发布进程后，go2rtc 路由的 ffmpeg 读取无可用帧并以退出码 8 结束。恢复发布后同一路由重新返回 H.264 帧并再次通过 10 帧解码。
+- 插件实时探测也在媒体进程存活时执行 `ONVIF_TEST_RTSP_URI=rtsp://127.0.0.1:59485/testcam go test -race -count=1 -run TestLiveGo2RTCControlPath -v .`，实际运行 PASS，测试耗时约 1.16 秒。
+- go2rtc `/api/streams` 原始响应的 producer URL 含上游凭据。留存的 JSON 经替换密码后为 `rtsp://[REDACTED]@127.0.0.1:59484/testcam`。这直接印证当前适配器 list API/日志可能泄漏凭据的源码风险。
+- 本次运行由原生二进制完成，Docker 容器路径仍未测。真实摄像机未提供，硬件、厂牌和实际园区/海外网络未测试。
 
 ## 未覆盖项
 

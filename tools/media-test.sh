@@ -17,16 +17,25 @@ authInternalUsers:
         path: testcam
       - action: read
         path: testcam
+paths:
+  testcam:
+    source: publisher
 CONFIG
 cat >"$WORK/go2rtc.yaml" <<'CONFIG'
 api:
   listen: 127.0.0.1:59554
 rtsp:
   listen: 127.0.0.1:59485
+webrtc:
+  listen: 127.0.0.1:59555
 streams:
   testcam: rtsp://publisher:qa-publish-pass@127.0.0.1:59484/testcam
 CONFIG
 cleanup() {
+  if [[ "${KEEP_MEDIA_TEST_SERVERS:-0}" == "1" && "${1:-}" != "force" ]]; then
+    printf 'Kept servers running with PIDs %s %s %s\n' "${PUBLISHER_PID:-}" "${GO2RTC_PID:-}" "${MEDIAMTX_PID:-}"
+    return
+  fi
   for pid in "${PUBLISHER_PID:-}" "${GO2RTC_PID:-}" "${MEDIAMTX_PID:-}"; do
     if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; fi
   done
@@ -50,6 +59,7 @@ sleep 4
 # Decode actual frames through the go2rtc RTSP output route.
 timeout 12 ffprobe -v error -rtsp_transport tcp -read_intervals '%+3' -show_entries stream=codec_name,width,height,codec_type -show_entries frame=media_type,key_frame -of json 'rtsp://127.0.0.1:59485/testcam' >"$WORK/frames-before.json" 2>"$WORK/probe-before.log"
 timeout 12 ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i 'rtsp://127.0.0.1:59485/testcam' -frames:v 10 -an -f null - >"$WORK/decode-before.log" 2>&1
+ONVIF_TEST_RTSP_URI='rtsp://127.0.0.1:59485/testcam' go test -race -count=1 -run TestLiveGo2RTCControlPath -v . >"$WORK/plugin-live-test.log" 2>&1
 
 # Stop only this test publisher, verify missing frames, then republish and decode again.
 kill "$PUBLISHER_PID"; wait "$PUBLISHER_PID" 2>/dev/null || true; unset PUBLISHER_PID
@@ -65,3 +75,7 @@ timeout 12 ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i 'rtsp://12
 
 printf 'wrong_auth_exit=%s\noutage_decode_exit=%s\n' "$WRONG_AUTH" "$OUTAGE"
 curl -fsS http://127.0.0.1:59554/api/streams | sed -E 's#(rtsp://)[^/@:]+:[^/@]+@#\1[REDACTED]@#g' >"$WORK/api-streams-redacted.json"
+if [[ "${KEEP_MEDIA_TEST_SERVERS:-0}" == "1" ]]; then
+  echo 'Test complete. Servers remain active until this command session is interrupted.'
+  wait "$MEDIAMTX_PID"
+fi

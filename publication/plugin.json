@@ -1,0 +1,54 @@
+{
+  "plugin_id": "onvif",
+  "version": "0.1.0",
+  "name": "ONVIF + RTSP 边缘接入",
+  "category": "device",
+  "summary": "面向园区内网及存量摄像头的视频安防接入：支持授权局域网 ONVIF 发现、指定地址接入、设备资料、主辅流地址、在线状态及移动事件订阅；纯 RTSP 摄像头可手动配置，视频播放由边缘 go2rtc 提供。",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-device-connector-onvif",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-device-connector-onvif/blob/v0.1.0/README.md",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "MIT",
+  "changelog": "首次提供 ONVIF Media1 / PullPoint 与纯 RTSP 接入；指定发现接口、组播 TTL=1，摄像头凭据独立配置，遥测流地址去除凭据和查询参数。",
+  "content": {
+    "use_cases": [
+      "园区、楼宇及存量摄像头的局域网视频安防接入。",
+      "从边缘网络获取摄像头设备资料、在线状态和移动事件，并由 go2rtc 提供播放出口。"
+    ],
+    "prerequisites": [
+      "使用支持该设备接入插件及托管运行身份的 ThingsPanel 部署环境。",
+      "摄像头已开启 ONVIF Media1；移动告警需要 Events PullPoint 支持和正确的设备时间。",
+      "边缘主机可访问摄像头设备服务和 RTSP 端口；发现仅在授权的 IPv4 接口执行。",
+      "视频播放使用已配置的 go2rtc；插件不执行转流、转码、录像或 PTZ。"
+    ],
+    "setup_steps": [
+      "在边缘主机安装插件，并由平台注入运行身份、后端及 MQTT 地址。",
+      "在租户接入点选择 ONVIF，填写设备服务完整地址，账号和密码使用独立字段。也可显式授权局域网发现并指定接口名称。",
+      "选择摄像头并绑定设备模板。主辅流默认按分辨率选取，必要时填写对应 Profile Token。",
+      "需要移动事件时启用告警订阅；确认设备支持 PullPoint，并同步摄像头和主机时间。",
+      "纯 RTSP 模式填写不含凭据的主流与可选辅流 URI；该模式只提供 RTSP 控制链路状态。",
+      "在 go2rtc 边缘私有配置中保存完整源地址和凭据，使用其实际监听地址、端口和支持的编解码进行播放。"
+    ],
+    "faq": [
+      {
+        "question": "发现不到摄像头怎么办？",
+        "answer": "确认选择了摄像头所在授权网络接口，设备已开启 ONVIF，网络允许 UDP 3702。容器桥接网络可能收不到多播，可改用指定设备地址接入。"
+      },
+      {
+        "question": "纯 RTSP 摄像头是否支持移动告警？",
+        "answer": "不支持。纯 RTSP 模式只获取视频 SDP 来检测控制链路在线，移动告警需要 ONVIF Events PullPoint。"
+      },
+      {
+        "question": "为什么平台里的流地址可能不能直接播放？",
+        "answer": "插件会从上报地址中去除账号密码、查询参数及片段。需要认证或签名参数的完整地址应保存在边缘私有配置中，通过 go2rtc 的实际出口播放。在线状态不代表视频帧已经解码。"
+      },
+      {
+        "question": "设备只提供 Media2 或厂商私有事件怎么办？",
+        "answer": "本版本使用 Media1 与标准 PullPoint。仅有 Media2、厂商私有事件、跨主机服务地址或额外认证方式的设备，需要先核对具体固件的兼容条件。"
+      }
+    ]
+  },
+  "image": "ghcr.io/thingspanel/thingspanel-device-connector-onvif@sha256:1fa7b664c499c7eb1f05fd2dfd31250409697b3fb60a902201b4ec55227a6bcd"
+}
