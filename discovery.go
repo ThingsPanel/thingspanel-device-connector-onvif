@@ -8,6 +8,8 @@ import (
 	"net"
 	"strings"
 	"time"
+
+	"golang.org/x/net/ipv4"
 )
 
 type DiscoveryOptions struct {
@@ -21,6 +23,12 @@ type DiscoveredDevice struct {
 }
 
 func Discover(ctx context.Context, opts DiscoveryOptions) ([]DiscoveredDevice, error) {
+	return discoverTo(ctx, opts, &net.UDPAddr{IP: net.IPv4(239, 255, 255, 250), Port: 3702})
+}
+
+// The destination parameter is internal so tests can exercise the complete UDP
+// exchange on loopback without emitting a probe onto a physical LAN.
+func discoverTo(ctx context.Context, opts DiscoveryOptions, target *net.UDPAddr) ([]DiscoveredDevice, error) {
 	if !opts.Enabled {
 		return nil, errors.New("discovery requires explicit authorization")
 	}
@@ -54,13 +62,22 @@ func Discover(ctx context.Context, opts DiscoveryOptions) ([]DiscoveredDevice, e
 		return nil, errors.New("discovery socket unavailable")
 	}
 	defer conn.Close()
+	// Binding the source address alone does not select the multicast egress.
+	// Fail closed if the explicitly authorized interface cannot be applied.
+	packet := ipv4.NewPacketConn(conn)
+	if e = packet.SetMulticastInterface(iface); e != nil {
+		return nil, errors.New("discovery multicast interface unavailable")
+	}
+	if e = packet.SetMulticastTTL(1); e != nil {
+		return nil, errors.New("discovery multicast TTL unavailable")
+	}
 	nonce := make([]byte, 16)
 	if _, e = rand.Read(nonce); e != nil {
 		return nil, e
 	}
 	id := "urn:uuid:" + uuidString(nonce)
 	probe := `<s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:d="http://schemas.xmlsoap.org/ws/2005/04/discovery" xmlns:dn="http://www.onvif.org/ver10/network/wsdl"><s:Header><a:MessageID>` + id + `</a:MessageID><a:To>urn:schemas-xmlsoap-org:ws:2005:04:discovery</a:To><a:Action>http://schemas.xmlsoap.org/ws/2005/04/discovery/Probe</a:Action></s:Header><s:Body><d:Probe><d:Types>dn:NetworkVideoTransmitter</d:Types></d:Probe></s:Body></s:Envelope>`
-	if _, e = conn.WriteToUDP([]byte(probe), &net.UDPAddr{IP: net.IPv4(239, 255, 255, 250), Port: 3702}); e != nil {
+	if _, e = conn.WriteToUDP([]byte(probe), target); e != nil {
 		return nil, errors.New("discovery probe failed")
 	}
 	deadline := time.Now().Add(opts.Timeout)

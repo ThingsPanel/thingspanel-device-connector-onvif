@@ -24,3 +24,9 @@
 - ONVIF 地址存活/RTSP DESCRIBE 不证明真实帧可播放；go2rtc 媒体链路验收由单独记录证明。
 
 补充：三种纯模拟品牌风格覆盖XML前缀/默认命名空间、GetServices失败后GetCapabilities回退、Profile次序变化；TCP RTSP Basic/Digest正确密码、错误密码、断线与新连接恢复均通过。均非真实品牌或真实平台验收。
+
+## 指定接口发现的出口约束修复
+
+审查发现：只将 UDP 源地址绑定到选定 IPv4，尚未明确设置组播出口接口。现使用已锁定的 `golang.org/x/net/ipv4` v0.27.0 设置 `SetMulticastInterface(iface)` 与 `SetMulticastTTL(1)`，设置失败即停止发现，不扩大授权范围。公开 Discover 仍固定向239.255.255.250:3702发送，未增加可配置扫描目标。
+
+新增 `TestDiscoveryLoopbackProbeAndFiltering` 使用内部目标参数将完整 Probe/ProbeMatches UDP 交换限制在127.0.0.1：验证Probe的MessageID、Action、To、类型，发送不关联响应、跨来源IP的XAddr、含userinfo的XAddr、合法与重复响应，预期只返回一个合法候选。这属于WS-Discovery全流程模拟，仍不是物理LAN/品牌设备发现验收。测试通过：`go test -race -run TestDiscoveryLoopbackProbeAndFiltering -count=3 .` 连续3次通过；根代理全量race与vet亦通过。依赖保持x/net v0.27.0，补齐其既有x/sys v0.22.0。

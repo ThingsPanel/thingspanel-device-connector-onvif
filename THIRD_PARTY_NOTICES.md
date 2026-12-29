@@ -9,8 +9,9 @@ The connector is intended to be independently authored. This list reflects the c
 | `github.com/gorilla/websocket` | `v1.5.3` | [BSD-2-Clause](https://github.com/gorilla/websocket/blob/e064f32e3674d9d79a8fd417b5bc06fa5c6cad8f/LICENSE) | Preserve license text and copyright notice. |
 | `golang.org/x/net` | `v0.27.0` | [BSD-3-Clause](https://go.googlesource.com/net/+/refs/tags/v0.27.0/LICENSE) | Preserve license and copyright notices if included in the distributed artifact. |
 | `golang.org/x/sync` | `v0.7.0` | [BSD-3-Clause](https://go.googlesource.com/sync/+/refs/tags/v0.7.0/LICENSE) | Preserve license and copyright notices if included in the distributed artifact. |
+| `golang.org/x/sys` | `v0.22.0` | [BSD-3-Clause](https://go.googlesource.com/sys/+/refs/tags/v0.22.0/LICENSE) | Used by the locked x/net/ipv4 implementation; upstream license is preserved in `licenses/golang.org/x/sys/`. |
 | Go runtime and standard library | Go `1.26.2` on the current build host | Go's [BSD-style license](https://go.dev/LICENSE) | A copy of the runtime license is at `licenses/go/LICENSE`. Check the actual builder/toolchain version when producing the release artifact. |
 
-The `x/crypto`, `x/sys`, `x/term`, and `x/text` modules appeared in an earlier module graph inspection but are not in the current `go.mod`/`go.sum` and are not listed as current dependencies. Recheck `go list -m all` and the build's module graph before shipping if dependency files change.
+The module graph also references `x/crypto`, `x/term`, and `x/text`. The current `go list -deps ./...` does not include compiled packages from those modules; the runtime binary uses only the modules in the table above. Recheck both the module graph and compiled-package graph when dependency files change.
 
 No source from go2rtc, use-go/onvif, or Home Assistant was copied for this connector. They are comparative references only. This project does not bundle the ONVIF specification documents, WSDLs, or XSDs. If that changes, retain each source document's own copyright, license, and disclaimer notice and reassess redistribution rights before publishing.
