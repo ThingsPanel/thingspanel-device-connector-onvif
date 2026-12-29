@@ -1,0 +1,7 @@
+FROM alpine:3.20
+COPY connector /app
+COPY LICENSE THIRD_PARTY_NOTICES.md /usr/share/licenses/onvif/
+COPY licenses/ /usr/share/licenses/onvif/dependencies/
+USER 10001:10001
+EXPOSE 9001
+ENTRYPOINT ["/app"]

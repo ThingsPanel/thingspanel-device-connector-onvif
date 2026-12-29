@@ -1,0 +1,16 @@
+# Third-party notices
+
+The connector is intended to be independently authored. This list reflects the current `go.mod` at the time of review. Preserve upstream license files and notices for any third-party code distributed in a binary or container, and refresh this inventory whenever dependencies change.
+
+| Module | Version | License evidence | Notice action |
+| --- | --- | --- | --- |
+| `github.com/thingspanel/device-connector-sdk-go` | `v1.1.0` at `fa39f24ea7bdcbe781029ec515713e7804250134` | The v1.1.0 tree and module archive have no license file. A later official owner statement, [LICENSE_SCOPE.md](https://github.com/ThingsPanel/device-connector-sdk-go/blob/01080bb994fe7c1f882da1a1d90f127b42854413/LICENSE_SCOPE.md) at commit `01080bb994fe7c1f882da1a1d90f127b42854413`, expressly grants Apache-2.0 to this exact old source commit and requires the later [LICENSE](https://github.com/ThingsPanel/device-connector-sdk-go/blob/01080bb994fe7c1f882da1a1d90f127b42854413/LICENSE) and scope statement to accompany redistribution. | Copies of both upstream files are in `licenses/sdk-go/`. The scope file's Git blob is `664023d33df25613b361005ad1048ad1e29c7a17`, SHA-256 `33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd`. The license's Git blob is `d645695673349e3947e8e5ae42332d0ac3164cd7`, SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`. |
+| `github.com/eclipse/paho.mqtt.golang` | `v1.5.0` | The exact module archive contains upstream `LICENSE`, `NOTICE.md`, `epl-v20`, and `edl-v10`. The notice identifies `EPL-2.0 or BSD-3-Clause`; the license header also explains the EPL-2.0 and EDL-1.0 distribution texts. | All four upstream files are copied to `licenses/github.com/eclipse/paho.mqtt.golang/`. Preserve the original notice and applicable license texts. |
+| `github.com/gorilla/websocket` | `v1.5.3` | [BSD-2-Clause](https://github.com/gorilla/websocket/blob/e064f32e3674d9d79a8fd417b5bc06fa5c6cad8f/LICENSE) | Preserve license text and copyright notice. |
+| `golang.org/x/net` | `v0.27.0` | [BSD-3-Clause](https://go.googlesource.com/net/+/refs/tags/v0.27.0/LICENSE) | Preserve license and copyright notices if included in the distributed artifact. |
+| `golang.org/x/sync` | `v0.7.0` | [BSD-3-Clause](https://go.googlesource.com/sync/+/refs/tags/v0.7.0/LICENSE) | Preserve license and copyright notices if included in the distributed artifact. |
+| Go runtime and standard library | Go `1.26.2` on the current build host | Go's [BSD-style license](https://go.dev/LICENSE) | A copy of the runtime license is at `licenses/go/LICENSE`. Check the actual builder/toolchain version when producing the release artifact. |
+
+The `x/crypto`, `x/sys`, `x/term`, and `x/text` modules appeared in an earlier module graph inspection but are not in the current `go.mod`/`go.sum` and are not listed as current dependencies. Recheck `go list -m all` and the build's module graph before shipping if dependency files change.
+
+No source from go2rtc, use-go/onvif, or Home Assistant was copied for this connector. They are comparative references only. This project does not bundle the ONVIF specification documents, WSDLs, or XSDs. If that changes, retain each source document's own copyright, license, and disclaimer notice and reassess redistribution rights before publishing.

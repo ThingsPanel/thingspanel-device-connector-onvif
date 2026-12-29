@@ -1,0 +1,26 @@
+# ONVIF 协议与状态验收
+
+独立实现依据 ONVIF 公开 Core/Media1/Events 契约，未复制第三方 ONVIF 客户端代码。
+官方入口：https://www.onvif.org/specs/core/ONVIF-Core-Specification.pdf 、https://www.onvif.org/ver10/media/wsdl/media.wsdl 、https://www.onvif.org/ver10/events/wsdl/event.wsdl 。Core PDF 已在线核实；后两份 WSDL 浏览工具不提供内容解析，不将此记为实际设备验证。
+
+可复现命令：`go test -race ./...`。
+
+已验证：
+
+- 标准 SOAP/WSSE 请求、MD5/SHA-256 及 sess HTTP Digest、双 Profile 主辅流选择；协议 XML 以本地元素名解析，兼容命名空间前缀差异。
+- ONVIF HTTP 模拟器完整检查：设备资料→服务地址→双 Profile→主辅 URI→订阅→移动事件；实际发送订阅 ReferenceParameters SOAP 头，带 WSA MessageID / ReplyTo。
+- 订阅按设备 CurrentTime 和 TerminationTime 的差值换算本地到期；时间缺失或无效明确失败，不猜测寿命。Renew 失败会取消订阅，下轮重新创建。断线设备检查失败。PullMessages 仅请求 PT2S，避免超过总检查期限；静默空事件正常返回。
+- 移动状态 true/false 保留设备时间和 PropertyOperation；非法时间跳过，UTC 转换验证通过，不虚构告警恢复。
+- 绑定新增→配置更新替换会话并保留平台 token→解绑清理；通知触发平台读回；重启后按 SDK 接口模拟恢复绑定并区分摄像头账号与平台 token，稳定读回保留会话，平台移除解绑。
+- 服务请求端点禁止内嵌账号密码、敏感 query、跨主机端点、重定向；错误不带远端 SOAP 故障正文及密码。上报 URI 删除 userinfo、全部 query、fragment。
+- 发现必须显式授权、指定接口、大于0且不超过10秒的超时；仅绑定该接口 IPv4 地址，响应必须关联本次 Probe，XAddr IP 必须与 UDP 来源一致，不按候选地址自动登录。
+
+未验证与边界：
+
+- 无真实品牌摄像头/物理移动告警验收；HTTP 模拟代表契约行为，不代表品牌兼容性认证。
+- 发现仅 IPv4，不提供 IPv6、DNS 型发现 XAddr、跨网络自动扫描；未在物理局域网发送发现探针。
+- Media1 已实现，Media2 未实现。设备服务、媒体、事件和 RTSP 端点限定同 hostname；使用其他地址的多宿主摄像头需后续显式白名单能力。
+- WSSE 时间由本机 UTC 生成，未实现设备时钟偏移自动修正。设备返回带 userinfo 或敏感 query 的流 URI 会拒绝；须在摄像头端配置无凭据 URI，通过独立账号密码接入。
+- ONVIF 地址存活/RTSP DESCRIBE 不证明真实帧可播放；go2rtc 媒体链路验收由单独记录证明。
+
+补充：三种纯模拟品牌风格覆盖XML前缀/默认命名空间、GetServices失败后GetCapabilities回退、Profile次序变化；TCP RTSP Basic/Digest正确密码、错误密码、断线与新连接恢复均通过。均非真实品牌或真实平台验收。

@@ -1,0 +1,7 @@
+.DS_Store
+.work*/
+*.private.*
+connector
+coverage.out
+*.test
+.env
