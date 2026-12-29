@@ -9,7 +9,7 @@ import (
 func inspectCamera(ctx context.Context, cfg map[string]any, s *cameraSession) (map[string]any, error) {
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	data := map[string]any{"online": false, "observed_at": time.Now().UTC().Format(time.RFC3339Nano), "motion_supported": false}
+	data := map[string]any{"online": false, "observed_at": time.Now().UTC().Format(time.RFC3339Nano), "motion_supported": false, "connection_error": false, "media_error": false, "event_error": false}
 	if value(cfg, "mode") == "rtsp" {
 		if e := ProbeRTSP(ctx, value(cfg, "rtsp_uri"), credential(cfg, "username"), credential(cfg, "password")); e != nil {
 			return nil, e

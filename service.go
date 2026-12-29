@@ -288,7 +288,7 @@ func (h *handler) publishTelemetry(ctx context.Context) {
 			defer s.mu.Unlock()
 			data, e := inspectCamera(ctx, cfg, s)
 			if e != nil {
-				data = map[string]any{"online": false, "observed_at": time.Now().UTC().Format(time.RFC3339Nano), "connection_error": true}
+				data = map[string]any{"online": false, "observed_at": time.Now().UTC().Format(time.RFC3339Nano), "connection_error": true, "motion_supported": false, "media_error": false, "event_error": false}
 			}
 			h.mu.RLock()
 			current := h.sessions[id] == s

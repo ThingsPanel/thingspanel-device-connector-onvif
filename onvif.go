@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -359,6 +360,128 @@ func subscriptionExpiry(n xmlNode) time.Time {
 	}
 	return time.Now().Add(time.Minute)
 }
+
+// namespaceScope preserves explicit prefix bindings, including declarations on
+// ancestors of ReferenceParameters, because attribute/text values may be QNames.
+func namespaceScope(n xmlNode, parent map[string]string) map[string]string {
+	scope := make(map[string]string, len(parent))
+	for k, v := range parent {
+		scope[k] = v
+	}
+	for _, a := range n.Attr {
+		if a.Name.Space == "" && a.Name.Local == "xmlns" {
+			scope[""] = a.Value
+		} else if a.Name.Space == "xmlns" {
+			scope[a.Name.Local] = a.Value
+		} else if a.Name.Space == "" && strings.HasPrefix(a.Name.Local, "xmlns:") {
+			scope[strings.TrimPrefix(a.Name.Local, "xmlns:")] = a.Value
+		}
+	}
+	return scope
+}
+func namespaceDeclaration(a xml.Attr) bool {
+	return a.Name.Space == "xmlns" || (a.Name.Space == "" && (a.Name.Local == "xmlns" || strings.HasPrefix(a.Name.Local, "xmlns:")))
+}
+
+func referencePrefix(scope map[string]string, namespace string) string {
+	if namespace == "http://www.w3.org/XML/1998/namespace" {
+		return "xml"
+	}
+	keys := make([]string, 0, len(scope))
+	for k := range scope {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		if k != "" && k != "xml" && k != "xmlns" && scope[k] == namespace {
+			return k
+		}
+	}
+	for suffix := 1; ; suffix++ {
+		candidate := fmt.Sprintf("refns%d", suffix)
+		if _, exists := scope[candidate]; !exists {
+			scope[candidate] = namespace
+			return candidate
+		}
+	}
+}
+
+// lexicalReferenceNode preserves the original default namespace context. Using
+// expanded XMLName.Space together with a retained xmlns attribute would make
+// encoding/xml emit duplicate xmlns attributes. Prefix declarations remain
+// lexical declarations so QName-valued data retains its original meaning.
+func lexicalReferenceNode(n xmlNode, parent map[string]string, reference bool) xmlNode {
+	scope := namespaceScope(n, parent)
+	elementName := n.XMLName.Local
+	if n.XMLName.Space != scope[""] && n.XMLName.Space != "" {
+		elementName = referencePrefix(scope, n.XMLName.Space) + ":" + elementName
+	}
+	attrs := []xml.Attr{{Name: xml.Name{Local: "xmlns"}, Value: scope[""]}}
+	var ordinary []xml.Attr
+	for _, a := range n.Attr {
+		if namespaceDeclaration(a) {
+			continue
+		}
+		if reference && a.Name.Space == "http://www.w3.org/2005/08/addressing" && a.Name.Local == "IsReferenceParameter" {
+			continue
+		}
+		ordinary = append(ordinary, a)
+	}
+	if reference {
+		ordinary = append(ordinary, xml.Attr{Name: xml.Name{Space: "http://www.w3.org/2005/08/addressing", Local: "IsReferenceParameter"}, Value: "true"})
+	}
+	for i, a := range ordinary {
+		if a.Name.Space == "" {
+			continue
+		}
+		prefix := referencePrefix(scope, a.Name.Space)
+		ordinary[i].Name = xml.Name{Local: prefix + ":" + a.Name.Local}
+	}
+	keys := make([]string, 0, len(scope))
+	for k := range scope {
+		if k != "" && k != "xml" && k != "xmlns" {
+			keys = append(keys, k)
+		}
+	}
+	sort.Strings(keys)
+	for _, k := range keys {
+		attrs = append(attrs, xml.Attr{Name: xml.Name{Local: "xmlns:" + k}, Value: scope[k]})
+	}
+	attrs = append(attrs, ordinary...)
+	out := xmlNode{XMLName: xml.Name{Local: elementName}, Attr: attrs, Text: n.Text}
+	for _, child := range n.Children {
+		out.Children = append(out.Children, lexicalReferenceNode(child, scope, false))
+	}
+	return out
+}
+func marshalReferenceParameters(root xmlNode) (string, error) {
+	var result strings.Builder
+	var visit func(xmlNode, map[string]string) error
+	visit = func(n xmlNode, parent map[string]string) error {
+		scope := namespaceScope(n, parent)
+		if n.XMLName.Local == "ReferenceParameters" {
+			for _, child := range n.Children {
+				data, e := xml.Marshal(lexicalReferenceNode(child, scope, true))
+				if e != nil {
+					return e
+				}
+				result.Write(data)
+			}
+			return nil
+		}
+		for _, child := range n.Children {
+			if e := visit(child, scope); e != nil {
+				return e
+			}
+		}
+		return nil
+	}
+	if e := visit(root, nil); e != nil {
+		return "", e
+	}
+	return result.String(), nil
+}
+
 func (c *ONVIFClient) CreateSubscription(ctx context.Context, endpoint string) (*PullSubscription, error) {
 	b, e := c.soap(ctx, endpoint, eventNS+"/EventPortType/CreatePullPointSubscriptionRequest", `<CreatePullPointSubscription xmlns="`+eventNS+`"><InitialTerminationTime>PT60S</InitialTerminationTime></CreatePullPointSubscription>`)
 	if e != nil {
@@ -375,16 +498,9 @@ func (c *ONVIFClient) CreateSubscription(ctx context.Context, endpoint string) (
 	if e = c.allowed(a); e != nil {
 		return nil, e
 	}
-	refs := ""
-	for _, container := range n.find("ReferenceParameters") {
-		for _, child := range container.Children {
-			child.Attr = append(child.Attr, xml.Attr{Name: xml.Name{Space: "http://www.w3.org/2005/08/addressing", Local: "IsReferenceParameter"}, Value: "true"})
-			data, err := xml.Marshal(child)
-			if err != nil {
-				return nil, errors.New("invalid subscription reference parameters")
-			}
-			refs += string(data)
-		}
+	refs, err := marshalReferenceParameters(n)
+	if err != nil {
+		return nil, errors.New("invalid subscription reference parameters")
 	}
 	return &PullSubscription{client: c, Address: a, Expires: subscriptionExpiry(n), ReferenceParameters: refs}, nil
 }

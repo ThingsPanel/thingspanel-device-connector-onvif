@@ -11,6 +11,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--tag', default='0.1.0')
 parser.add_argument('--revision', required=True)
 parser.add_argument('--out', required=True)
+parser.add_argument('--require-agent-compatible', action='store_true')
 args = parser.parse_args()
 repository = 'thingspanel/thingspanel-device-connector-onvif'
 base = 'https://ghcr.io/v2/' + repository
@@ -52,6 +53,7 @@ response = fetch('/manifests/' + args.tag)
 digest = response.headers.get('Docker-Content-Digest')
 if digest != 'sha256:' + hashlib.sha256(response.content).hexdigest():
     raise SystemExit('index digest mismatch')
+annotations = response.json().get('annotations', {})
 result = {'image': 'ghcr.io/' + repository + '@' + digest, 'digest': digest, 'revision': args.revision, 'anonymous_pull': True, 'platforms': []}
 for entry in response.json().get('manifests', []):
     platform = entry.get('platform', {})
@@ -66,11 +68,13 @@ for entry in response.json().get('manifests', []):
         raise SystemExit('config digest mismatch')
     config = config_response.json()['config']
     labels = config.get('Labels', {})
-    if labels.get('org.opencontainers.image.revision') != args.revision:
+    if annotations.get('org.opencontainers.image.revision', labels.get('org.opencontainers.image.revision')) != args.revision:
         raise SystemExit('source revision does not match final source')
+    if args.require_agent_compatible and labels:
+        raise SystemExit('image config labels violate current Agent preparation contract')
     if config.get('User') != '10001:10001' or config.get('Entrypoint') != ['/app']:
         raise SystemExit('container runtime contract mismatch')
-    result['platforms'].append({'os': 'linux', 'architecture': platform['architecture'], 'manifest_digest': entry['digest'], 'image_id': config_digest, 'user': config['User'], 'entrypoint': config['Entrypoint'], 'license': labels.get('org.opencontainers.image.licenses')})
+    result['platforms'].append({'os': 'linux', 'architecture': platform['architecture'], 'manifest_digest': entry['digest'], 'image_id': config_digest, 'user': config['User'], 'entrypoint': config['Entrypoint'], 'license': annotations.get('org.opencontainers.image.licenses', labels.get('org.opencontainers.image.licenses')), 'metadata_location': 'oci-index-annotations' if annotations.get('org.opencontainers.image.revision') else 'image-config-labels', 'config_labels': labels})
 if sorted(item['architecture'] for item in result['platforms']) != ['amd64', 'arm64']:
     raise SystemExit('expected amd64 and arm64 images')
 with open(args.out, 'w') as output:

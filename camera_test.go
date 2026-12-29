@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"encoding/json"
+	mqtt "github.com/eclipse/paho.mqtt.golang"
 	sdk "github.com/thingspanel/device-connector-sdk-go"
 	"io"
 	"net/http"
@@ -70,14 +72,56 @@ func TestCameraFullLifecycle(t *testing.T) {
 	if e != nil || data["event_error"] != true || session.subscription != nil || unsub != 1 {
 		t.Fatalf("renew failure %+v %v", data, e)
 	}
+	current := clone(data)
 	renewFail = false
 	data, e = inspectCamera(context.Background(), cfg, session)
 	if e != nil || created != 2 || pulled != 2 || data["motion_supported"] != true {
 		t.Fatal("subscription did not rebuild")
 	}
+	for k, v := range data {
+		current[k] = v
+	}
+	if current["event_error"] != false || current["media_error"] != false || current["connection_error"] != false {
+		t.Fatal("recovered event check retained stale error flags")
+	}
+	h := newHandler(sdk.ConnectorInfo{MQTTBroker: "tcp://synthetic-unused"})
+	if e = h.OnDeviceAdd(context.Background(), sdk.DeviceAddRequest{DeviceID: "cam", DeviceConfig: cfg, AccessToken: "synthetic-device-token"}); e != nil {
+		t.Fatal(e)
+	}
+	recorder := &cameraMQTTRecorder{}
+	h.clients["cam"] = recorder
+	h.sessions["cam"] = session
 	deviceFail = true
-	if _, e = inspectCamera(context.Background(), cfg, session); e == nil {
-		t.Fatal("disconnected camera must fail inspection")
+	h.publishTelemetry(context.Background())
+	if len(recorder.payloads) != 1 {
+		t.Fatal("offline telemetry not published")
+	}
+	offline := recorder.payloads[0]
+	if offline["online"] != false || offline["connection_error"] != true || offline["motion_supported"] != false || offline["media_error"] != false || offline["event_error"] != false {
+		t.Fatal("offline payload retained misleading error flags")
+	}
+	for _, key := range []string{"motion", "motion_time", "motion_events"} {
+		if _, exists := offline[key]; exists {
+			t.Fatal("offline payload invented a motion transition")
+		}
+	}
+	lastMotion, lastTime := current["motion"], current["motion_time"]
+	for k, v := range offline {
+		current[k] = v
+	}
+	if current["motion"] != lastMotion || current["motion_time"] != lastTime {
+		t.Fatal("offline merge changed last actual motion")
+	}
+	deviceFail = false
+	h.publishTelemetry(context.Background())
+	if len(recorder.payloads) != 2 {
+		t.Fatal("recovered telemetry missing")
+	}
+	for k, v := range recorder.payloads[1] {
+		current[k] = v
+	}
+	if current["online"] != true || current["connection_error"] != false || current["media_error"] != false || current["event_error"] != false {
+		t.Fatal("recovered telemetry did not clear error flags")
 	}
 }
 func TestBindingUpdateDeleteAndNotification(t *testing.T) {
@@ -218,3 +262,30 @@ func TestONVIFThreeBrandStylesSimulated(t *testing.T) {
 		})
 	}
 }
+
+// Capture the actual service telemetry publication without opening a broker.
+type cameraMQTTRecorder struct {
+	mqtt.Client
+	payloads []map[string]any
+}
+
+func (*cameraMQTTRecorder) IsConnected() bool { return true }
+func (c *cameraMQTTRecorder) Publish(topic string, _ byte, _ bool, payload interface{}) mqtt.Token {
+	if topic == "devices/telemetry" {
+		var data map[string]any
+		if b, ok := payload.([]byte); ok {
+			_ = json.Unmarshal(b, &data)
+		}
+		c.payloads = append(c.payloads, data)
+	}
+	done := make(chan struct{})
+	close(done)
+	return cameraReadyToken{done}
+}
+
+type cameraReadyToken struct{ done chan struct{} }
+
+func (cameraReadyToken) Wait() bool                     { return true }
+func (cameraReadyToken) WaitTimeout(time.Duration) bool { return true }
+func (cameraReadyToken) Error() error                   { return nil }
+func (t cameraReadyToken) Done() <-chan struct{}        { return t.done }

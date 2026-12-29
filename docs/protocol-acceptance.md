@@ -30,3 +30,13 @@
 审查发现：只将 UDP 源地址绑定到选定 IPv4，尚未明确设置组播出口接口。现使用已锁定的 `golang.org/x/net/ipv4` v0.27.0 设置 `SetMulticastInterface(iface)` 与 `SetMulticastTTL(1)`，设置失败即停止发现，不扩大授权范围。公开 Discover 仍固定向239.255.255.250:3702发送，未增加可配置扫描目标。
 
 新增 `TestDiscoveryLoopbackProbeAndFiltering` 使用内部目标参数将完整 Probe/ProbeMatches UDP 交换限制在127.0.0.1：验证Probe的MessageID、Action、To、类型，发送不关联响应、跨来源IP的XAddr、含userinfo的XAddr、合法与重复响应，预期只返回一个合法候选。这属于WS-Discovery全流程模拟，仍不是物理LAN/品牌设备发现验收。测试通过：`go test -race -run TestDiscoveryLoopbackProbeAndFiltering -count=3 .` 连续3次通过；根代理全量race与vet亦通过。依赖保持x/net v0.27.0，补齐其既有x/sys v0.22.0。
+
+## ReferenceParameters 命名空间缺陷与未发布候选修复
+
+真实本地平台绑定正式0.1.0镜像后，设备遥测可读回，但事件订阅报告event_error。严格XML解析确认插件发送的SubscriptionID头包含重复xmlns属性；模拟器原始订阅响应只有一个合法xmlns，问题来自插件将解码保留的xmlns属性和xml.Marshal自动生成的默认命名空间同时输出。Go encoding/xml自身接受重复属性，既有宽松测试因此未发现。私有捕获请求含认证材料，仅保存在私有目录，未复制到测试、文档或发布材料。
+
+先用不含凭据的独立合成回归 `.work-real/namespace-regression` 复现原源码失败，再局部修复ReferenceParameters序列化：每个元素只输出一次默认命名空间；递归保留祖先及子节点的显式前缀声明，使QName属性值/文本所需前缀仍有效；命名空间属性转成已声明前缀，WS-Addressing IsReferenceParameter确保唯一。
+
+`onvif_namespace_test.go` 覆盖默认与继承前缀两类声明，并检查Pull/Renew/Unsubscribe完整SOAP（包括WSSE头）、属性唯一性、QName前缀绑定、嵌套命名空间和引用参数标记。`go test -race ./...`（2.014s）及`go vet ./...`通过。该修复尚未发布或投稿；正式0.1.0镜像及其事件失败结论不变，后续候选版本需另做实际平台告警联调。
+
+候选补充回归：当前缀元素的命名空间与原默认命名空间不同，保留原默认命名空间上下文，并用原有或新生成前缀表示元素；避免改变未加前缀QName值的上下文。新增本地声明/祖先继承两种测试，覆盖Kind属性及文本SomeType，元素命名空间仍正确。最终 `go test -race ./...`（1.916s）和 `go vet ./...`通过，仍未提交或发布。

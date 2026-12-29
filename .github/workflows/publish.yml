@@ -5,7 +5,7 @@ on:
       version:
         description: Container version (existing source must pass verification)
         required: true
-        default: '0.1.0'
+        default: '0.1.1'
 permissions:
   contents: read
   packages: write
@@ -46,10 +46,11 @@ jobs:
           tags: ghcr.io/thingspanel/thingspanel-device-connector-onvif:${{ inputs.version }}
           provenance: true
           sbom: true
-          labels: |
-            org.opencontainers.image.source=https://github.com/ThingsPanel/thingspanel-device-connector-onvif
-            org.opencontainers.image.licenses=MIT
-            org.opencontainers.image.revision=${{ github.sha }}
+          annotations: |
+            index:org.opencontainers.image.source=https://github.com/ThingsPanel/thingspanel-device-connector-onvif
+            index:org.opencontainers.image.licenses=MIT
+            index:org.opencontainers.image.revision=${{ github.sha }}
+            index:org.opencontainers.image.version=${{ inputs.version }}
       - name: Record immutable digest
         env:
           IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
